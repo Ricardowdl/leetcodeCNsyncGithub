@@ -13,18 +13,18 @@ class LeetCodeHandler {
 
     const submissions = (await getAllSubmission(questionSlug)) as any;
 
-    if (!submissions?.questionSubmissionList?.submissions?.[0]?.id) {
+    if (!submissions?.submissionList?.submissions?.[0]?.id) {
       console.log('No question submissions were found for this problem');
       return null;
     }
 
-    const latestSubmissionId = submissions?.questionSubmissionList?.submissions?.[0].id;
+    const latestSubmissionId = submissions?.submissionList?.submissions?.[0].id;
 
     const result = await getSubmission(latestSubmissionId, leetcode_session);
 
-    if (!result?.submissionDetails) return null;
+    if (!result?.submissionDetail) return null;
 
-    return result.submissionDetails;
+    return result.submissionDetail;
   }
 }
 

@@ -187,7 +187,14 @@ export default class GithubHandler {
     return true;
   }
   public getProblemExtension(lang: string) {
-    return languagesToExtensions[lang];
+    return (
+      languagesToExtensions[lang] ||
+      languagesToExtensions[
+        Object.keys(languagesToExtensions).find(
+          (k) => k.toLowerCase() === lang.toLowerCase(),
+        ) as string
+      ]
+    );
   }
 
   /* Submissions Methods */
@@ -257,7 +264,7 @@ export default class GithubHandler {
     //check if that file already exists
     //if it does, Update the file with the new content
     //if it doesn't, create a new file with the content
-    const mdContent = `<h2><a href="https://leetcode.com/problems/${problemSlug}">${questionTitle}</a></h2> ${this.createDifficultyBadge(
+    const mdContent = `<h2><a href="https://leetcode.cn/problems/${problemSlug}">${questionTitle}</a></h2> ${this.createDifficultyBadge(
       difficulty,
     )}<hr>${content}`;
 
@@ -277,19 +284,45 @@ export default class GithubHandler {
     problemName: string, //the code
     lang: string, //.py, .cpp, .java etc
     stats: {
-      memory: number;
-      memoryDisplay: string;
+      memory: number | string;
+      memoryDisplay?: string;
       memoryPercentile: number;
-      runtime: number;
-      runtimeDisplay: string;
+      runtime: number | string;
+      runtimeDisplay?: string;
       runtimePercentile: number;
     },
   ) {
     //check if that file already exists
     //if it does, Update the file with the new content
     //if it doesn't, create a new file with the content
-    const msg = `Time: ${stats.runtimeDisplay} (${stats.runtimePercentile.toFixed(2)}%) | Memory: ${
-      stats.memoryDisplay
+    let runtimeDisplay = stats.runtimeDisplay;
+    if (!runtimeDisplay) {
+      if (typeof stats.runtime === 'string' && stats.runtime.includes('ms')) {
+        runtimeDisplay = stats.runtime;
+      } else {
+        runtimeDisplay = `${stats.runtime} ms`;
+      }
+    }
+
+    let memoryDisplay = stats.memoryDisplay;
+    if (!memoryDisplay) {
+      if (typeof stats.memory === 'string' && (stats.memory.includes('MB') || stats.memory.includes('KB'))) {
+        memoryDisplay = stats.memory;
+      } else {
+        // If memory is a number, assume bytes and convert to MB
+        // If memory is a string without units, try parsing as bytes? 
+        // Or it might be the string "NaN" if something went wrong before.
+        const memVal = typeof stats.memory === 'number' ? stats.memory : parseFloat(stats.memory);
+        if (!isNaN(memVal)) {
+           memoryDisplay = `${(memVal / 1024 / 1024).toFixed(1)} MB`;
+        } else {
+           memoryDisplay = `${stats.memory}`; // Fallback
+        }
+      }
+    }
+
+    const msg = `Time: ${runtimeDisplay} (${stats.runtimePercentile.toFixed(2)}%) | Memory: ${
+      memoryDisplay
     } (${stats.memoryPercentile.toFixed(2)}%) - LeetSync`;
     await this.upload(path, `${problemName}${lang}`, code, msg);
   }
@@ -313,7 +346,10 @@ export default class GithubHandler {
       notes,
     } = submission;
 
-    if (statusCode !== 10) {
+    // LeetCode CN might not return statusCode, or we only fetch 'AC' submissions.
+    // So we can relax this check or remove it if we trust the source.
+    // If statusCode is present, we check it.
+    if (statusCode !== undefined && statusCode !== 10) {
       //failed submission
       console.log('❌ Failed Attempt');
       return false;
@@ -327,7 +363,8 @@ export default class GithubHandler {
 
     const { title, titleSlug, content, difficulty, questionId } = question;
 
-    const langExtension = this.getProblemExtension(lang.verboseName);
+    const langName = typeof lang === 'string' ? lang : lang.verboseName;
+    const langExtension = this.getProblemExtension(langName);
 
     if (!langExtension) {
       console.log('❌ Language not supported');

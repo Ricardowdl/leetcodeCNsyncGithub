@@ -90,8 +90,8 @@ const Dashboard: React.FC<DashboardProps> = ({}) => {
         setGithubRepo(github_leetsync_repo);
         if (!problemsSolved) return;
         let [easy, medium, hard] = [0, 0, 0];
-        const problemSolvedValues = Object.values(problemsSolved);
-        problemSolvedValues.forEach((problem: any) => {
+        const problemSolvedValues = Object.values(problemsSolved) as { timestamp: number; question: any }[];
+        problemSolvedValues.forEach((problem) => {
           if (problem.question.difficulty === 'Easy') {
             easy++;
           } else if (problem.question.difficulty === 'Medium') {
@@ -151,7 +151,7 @@ const Dashboard: React.FC<DashboardProps> = ({}) => {
           <Box textAlign="left">
             <HStack spacing={0} align="center">
               <Heading size="lg" fontWeight={'black'}>
-                {streak > 0 ? `${streak} day streak!` : 'Start your streak!'}
+                {streak > 0 ? `${streak} day streak!` : '做题!'}
               </Heading>
               <Tooltip label={<LinkedGithubComponents />}>
                 <IconButton
@@ -170,6 +170,18 @@ const Dashboard: React.FC<DashboardProps> = ({}) => {
                 ? 'Do one more, and keep up the streak!'
                 : generateTitle(streak)[1]}
             </Text>
+            {/* Connection Info */}
+            <VStack align="flex-start" spacing={1} mt={2}>
+                <Text fontSize="xs" color="gray.500">
+                <strong>GitHub:</strong> <Link href={`https://github.com/${githubUsername}`} isExternal>{githubUsername}</Link>
+                </Text>
+                <Text fontSize="xs" color="gray.500">
+                <strong>LeetCode:</strong> <Link href="https://leetcode.cn" isExternal>leetcode.cn</Link>
+                </Text>
+                <Text fontSize="xs" color="gray.500">
+                <strong>Repo:</strong> <Link href={`https://github.com/${githubUsername}/${githubRepo}`} isExternal>{githubRepo}</Link>
+                </Text>
+            </VStack>
           </Box>
         </HStack>
         <HStack w="100%" align="center" justify={'center'}>

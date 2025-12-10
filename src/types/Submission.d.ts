@@ -6,18 +6,18 @@ export class Distribution {
 }
 
 export class Submission {
-  runtime: number;
-  runtimeDisplay: string;
+  runtime: number | string;
+  runtimeDisplay?: string;
   runtimePercentile: number;
-  runtimeDistribution: Distribution;
-  memory: number;
-  memoryDisplay: string;
+  runtimeDistribution?: Distribution;
+  memory: number | string;
+  memoryDisplay?: string;
   memoryPercentile: number;
-  memoryDistribution: Distribution;
+  memoryDistribution?: Distribution;
   code: string;
   timestamp: number;
-  statusCode: number;
-  lang: {
+  statusCode?: number;
+  lang: string | {
     name: string;
     verboseName: string;
   };
@@ -27,7 +27,7 @@ export class Submission {
   runtimeError?: string;
   compileError?: string;
   lastTestcase?: string;
-  user: {
+  user?: {
     username: string;
     profile: {
       realName: string;

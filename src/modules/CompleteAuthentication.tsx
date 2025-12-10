@@ -75,7 +75,7 @@ const AuthorizeWithLeetCode = ({ nextStep }: { nextStep: Function }) => {
   const [leetcodeSession, setLeetcodeSession] = useState<string | null>(null);
 
   const handleClicked = () => {
-    const authUrl = `https://leetcode.com/accounts/login/`;
+    const authUrl = `https://leetcode.cn/accounts/login/`;
     chrome.storage.sync.set({ pipe_leethub: true }, () => {
       chrome.tabs.create({ url: authUrl, active: true }, function (x) {
         chrome.tabs.getCurrent(function (tab) {

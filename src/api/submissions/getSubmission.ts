@@ -5,7 +5,7 @@ import { GET_SUBMISSIONS, GET_SUBMISSION_DETAILS } from './submission.query';
 export const getSubmission = async (
   submissionId: number | string,
   leetcode_session?: string,
-): Promise<{ submissionDetails: Submission } | null> => {
+): Promise<{ submissionDetail: Submission } | null> => {
   try {
     const client = getClient();
     return client.request(GET_SUBMISSION_DETAILS, {
@@ -18,7 +18,7 @@ export const getSubmission = async (
 };
 export const getAllSubmission = async (
   questionSlug: string,
-): Promise<{ submissionDetails: Submission } | null> => {
+): Promise<{ submissionList: any } | null> => {
   try {
     const client = getClient();
     return client.request(GET_SUBMISSIONS, {
@@ -26,7 +26,7 @@ export const getAllSubmission = async (
       limit: 20,
       offset: 0,
       lastKey: null,
-      status: 10,
+      status: 'AC',
     });
   } catch (e) {
     console.log(e);

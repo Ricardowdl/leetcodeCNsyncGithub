@@ -1,28 +1,13 @@
 export const GET_SUBMISSION_DETAILS = `
-query submissionDetails($submissionId: Int!) {
-  submissionDetails(submissionId: $submissionId) {
+query submissionDetail($submissionId: ID!) {
+  submissionDetail(submissionId: $submissionId) {
     runtime
-    runtimeDisplay
     runtimePercentile
-    runtimeDistribution
     memory
-    memoryDisplay
     memoryPercentile
-    memoryDistribution
     code
     timestamp
-    statusCode
-    user {
-      username
-      profile {
-        realName
-        userAvatar
-      }
-    }
-    lang {
-      name
-      verboseName
-    }
+    lang
     question {
       questionId
       acRate
@@ -40,24 +25,14 @@ query submissionDetails($submissionId: Int!) {
         id
         slug
       }
-      hasSolution
       hasVideoSolution
     }
-    notes
-    topicTags {
-      tagId
-      slug
-      name
-    }
-    runtimeError
-    compileError
-    lastTestcase
   }
 }
 `;
 
-export const GET_SUBMISSIONS = `query submissionList($offset: Int!, $limit: Int!, $lastKey: String, $questionSlug: String!, $lang: Int, $status: Int) {
-  questionSubmissionList(
+export const GET_SUBMISSIONS = `query submissionList($offset: Int!, $limit: Int!, $lastKey: String, $questionSlug: String!, $lang: String, $status: SubmissionStatusEnum) {
+  submissionList(
   offset: $offset
   limit: $limit
   lastKey: $lastKey
@@ -69,19 +44,13 @@ export const GET_SUBMISSIONS = `query submissionList($offset: Int!, $limit: Int!
     hasNext
     submissions {
       id
-      title
-      titleSlug
-      status
       statusDisplay
       lang
-      langName
       runtime
       timestamp
       url
       isPending
       memory
-      hasNotes
-      notes
     }
 }
 }
